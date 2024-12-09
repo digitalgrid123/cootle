@@ -10,6 +10,7 @@ const Navbar = ({
   disableLogin,
   showContent,
   setShowContent,
+  handleEmailClick,
 }) => {
   const [hovered, setHovered] = useState(false);
   const [showOverlay, setShowOverlay] = useState(false);
@@ -84,9 +85,6 @@ const Navbar = ({
   const shouldShowGetStartedButton = () => {
     return isMobileScreen ? pathname === "/login" : true;
   };
-  const handleEmailClick = () => {
-    window.open("mailto:sales@cootle.com", "_blank");
-  };
 
   return (
     <header>
@@ -124,7 +122,7 @@ const Navbar = ({
                     <span className="weight-500">Get started for free</span>
                   </button>
                 )}
-                <button
+                {/* <button
                   className="outline-btn"
                   onMouseEnter={() => setHovered(true)}
                   onMouseLeave={() => setHovered(false)}
@@ -140,7 +138,7 @@ const Navbar = ({
                     loading="lazy"
                     className="hover-image"
                   />
-                </button>
+                </button> */}
               </div>
             </div>
           </div>
