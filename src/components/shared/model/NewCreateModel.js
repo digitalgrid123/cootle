@@ -80,10 +80,10 @@ const NewCreateModel = ({
 
       if (response.status) {
         toaster(response.message, TOAST_TYPES.SUCCESS);
-        push(PATH_DASHBOARD.createcompany.root);
+        push(PATH_DASHBOARD.root);
         eventBus.emit("companyCreated");
         setcompany(response);
-        setShowPopup(true);
+        setShowPopup(false);
       } else {
         toaster(response.message, TOAST_TYPES.ERROR);
       }
