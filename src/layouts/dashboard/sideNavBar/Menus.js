@@ -39,6 +39,7 @@ const Menus = ({ isSmallScreen }) => {
   const [projectList, setProjectList] = useState([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const selectedCompany = useGlobalCompany();
+  console.log("🚀 ~ Menus ~ selectedCompany:", selectedCompany);
 
   const isAdmin = getData(USER_ROLES.SUPER_ADMIN);
   const [showPopup, setShowPopup] = useState(false);
@@ -51,6 +52,7 @@ const Menus = ({ isSmallScreen }) => {
   const fetchCompanyList = async () => {
     try {
       const res = await companylist();
+
       if (res?.status) {
         setCompanyList(res.data);
         const savedCompany = localStorage.getItem("selectedCompany");
@@ -69,20 +71,40 @@ const Menus = ({ isSmallScreen }) => {
   };
 
   useEffect(() => {
-    fetchCompanyList();
+    const getCompanyList = async () => {
+      try {
+        const res = await companylist();
+        console.log("🚀 ~ getCompanyList ~ res:", res);
+        if (res?.status) {
+          setCompanyList(res.data);
+          const lastCompany = res.data[res.data.length - 1];
+          setSelectedCompany(lastCompany);
+          console.log("hello");
+
+          localStorage.setItem("selectedCompany", JSON.stringify(lastCompany));
+        } else {
+          console.error("Failed to fetch company list");
+        }
+      } catch (err) {
+        console.error("Error fetching company list:", err);
+      }
+    };
 
     const handleCompanyCreated = () => {
-      fetchCompanyList(); // Refresh company list when a new company is created
+      getCompanyList();
     };
 
     eventBus.on("companyCreated", handleCompanyCreated);
     eventBus.on("Accepted", handleCompanyCreated);
+
+    fetchCompanyList();
 
     return () => {
       eventBus.off("companyCreated", handleCompanyCreated);
       eventBus.off("Accepted", handleCompanyCreated);
     };
   }, []);
+
   const fetchProjectList = useCallback(
     debounce(async () => {
       setLoading(true); // Ensure loading is true before fetching

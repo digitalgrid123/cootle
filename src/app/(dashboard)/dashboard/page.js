@@ -7,7 +7,6 @@ import InvitationModel from "@/components/shared/model/InvitationModel";
 import CreateNewModel from "@/components/shared/model/CreateNewModel";
 import MainMap from "@/components/Dashboard/valuemapping/MainMap";
 import { useGlobalCompany } from "@/utils/globalState";
-import eventBus from "@/utils/eventBus";
 
 const Dashboard = () => {
   const { userinfo } = useAuth();

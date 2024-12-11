@@ -14,10 +14,11 @@ const MemberModel = ({ activeTab, setShowPopup, showPopup }) => {
     removeMember,
     assignAdmin,
     memberslist,
-    user,
+    userinfo,
     unassignAdmin,
     removeinvitation,
   } = useAuth();
+
   const selectedCompany = useGlobalCompany();
 
   const [emails, setEmails] = useState("");
@@ -29,9 +30,8 @@ const MemberModel = ({ activeTab, setShowPopup, showPopup }) => {
   const [pageLimit, setPageLimit] = useState(calculatePageLimit());
   const { triggerFetch } = useSharedState();
   const [owner, setOwner] = useState(null);
-
+  const [user, setUser] = useState(null);
   const dropdownRef = useRef(null);
-
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -46,15 +46,24 @@ const MemberModel = ({ activeTab, setShowPopup, showPopup }) => {
     };
   }, []);
 
+  useEffect(() => {
+    const fetchUserinfo = async () => {
+      const res = await userinfo();
+      if (res && res.status) {
+        setUser(res.data);
+      }
+    };
+
+    fetchUserinfo();
+  }, [userinfo]);
   // Pagination state
   const [activePage, setActivePage] = useState(1);
 
   function calculatePageLimit() {
-    // Get the height of the visible area in the browser window
     const windowHeight = window.innerHeight;
-    // Calculate the page limit dynamically based on the window height
+
     const calculatedLimit = Math.floor(windowHeight / 200); // Adjust the divisor as needed
-    return calculatedLimit > 0 ? calculatedLimit : 1; // Ensure at least 1 item per page
+    return calculatedLimit > 0 ? calculatedLimit : 1;
   }
 
   useEffect(() => {
@@ -207,6 +216,7 @@ const MemberModel = ({ activeTab, setShowPopup, showPopup }) => {
         newDropdownState[key] = false; // Close all dropdowns
       });
       newDropdownState[index] = !prev[index]; // Toggle the clicked dropdown
+
       return newDropdownState;
     });
   };
