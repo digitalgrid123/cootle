@@ -91,8 +91,14 @@ const MappingPage = () => {
   };
 
   const handleLogout = () => {
-    setIsAuthenticated(false);
     localStorage.removeItem("isAuthenticated");
+    localStorage.removeItem("SESSION");
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+
+    localStorage.removeItem("selectedCompany");
+
+    setIsAuthenticated(false);
     setPassword("");
   };
 

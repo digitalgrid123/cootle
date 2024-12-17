@@ -93,7 +93,10 @@ const MemberModel = ({ activeTab, setShowPopup, showPopup }) => {
       }
     };
 
-    fetchMemberData();
+    const storedSelectedCompany = localStorage.getItem("selectedCompany");
+    if (storedSelectedCompany) {
+      fetchMemberData();
+    }
   }, [memberslist]);
 
   const handleSubmit = async (e) => {
@@ -126,13 +129,17 @@ const MemberModel = ({ activeTab, setShowPopup, showPopup }) => {
     }
   };
   useEffect(() => {
-    fetchUserInfo(); // Fetch initially
+    const storedSelectedCompany = localStorage.getItem("selectedCompany");
 
-    const intervalId = setInterval(() => {
-      fetchUserInfo();
-    }, 20000); // Fetch every 20 seconds
+    if (storedSelectedCompany) {
+      fetchUserInfo(); // Fetch initially
 
-    return () => clearInterval(intervalId); // Cleanup on unmount
+      const intervalId = setInterval(() => {
+        fetchUserInfo();
+      }, 20000); // Fetch every 20 seconds
+
+      return () => clearInterval(intervalId); // Cleanup on unmount
+    }
   }, [member, fetchTrigger, selectedCompany]);
 
   if (activeTab !== "members") {

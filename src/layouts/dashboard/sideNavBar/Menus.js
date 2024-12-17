@@ -39,7 +39,6 @@ const Menus = ({ isSmallScreen }) => {
   const [projectList, setProjectList] = useState([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const selectedCompany = useGlobalCompany();
-  console.log("🚀 ~ Menus ~ selectedCompany:", selectedCompany);
 
   const isAdmin = getData(USER_ROLES.SUPER_ADMIN);
   const [showPopup, setShowPopup] = useState(false);
@@ -74,7 +73,7 @@ const Menus = ({ isSmallScreen }) => {
     const getCompanyList = async () => {
       try {
         const res = await companylist();
-        console.log("🚀 ~ getCompanyList ~ res:", res);
+
         if (res?.status) {
           setCompanyList(res.data);
           const lastCompany = res.data[res.data.length - 1];
@@ -126,7 +125,11 @@ const Menus = ({ isSmallScreen }) => {
   );
 
   useEffect(() => {
-    fetchProjectList();
+    const storedSelectedCompany = localStorage.getItem("selectedCompany");
+
+    if (storedSelectedCompany) {
+      fetchProjectList();
+    }
   }, [selectedCompany]);
 
   useEffect(() => {
@@ -176,15 +179,18 @@ const Menus = ({ isSmallScreen }) => {
 
   const handleCompanySelect = useCallback(
     (company) => {
+      if (selectedCompany?.id === company.id) {
+        return;
+      }
+
       adjustHeight();
       setSelectedCompany(company);
       fetchProjectList();
       setActiveMenuItem(PATH_DASHBOARD.root);
       router.push(PATH_DASHBOARD.root);
     },
-    [router]
+    [selectedCompany, router]
   );
-
   // Separate effect for local storage update
   useEffect(() => {
     const company = selectedCompany;

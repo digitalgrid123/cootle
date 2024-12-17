@@ -13,11 +13,15 @@ const CreateNewModel = ({
   previous,
   currentTab,
 }) => {
+  const [newCompanyCreated, setNewCompanyCreated] = useState(false);
   const [activeTab, setActiveTab] = useState("settings");
   const { user } = useAuth();
   const selectedCompany = useGlobalCompany();
 
   const overlayRef = useRef(null);
+  const handleNewCompanyCreated = () => {
+    setNewCompanyCreated((prev) => !prev);
+  };
 
   useEffect(() => {
     if (!selectedCompany) return;
@@ -81,8 +85,7 @@ const CreateNewModel = ({
                       Settings
                     </h2>
                   </li>
-
-                  {/* {user?.is_admin && (
+                  {newCompanyCreated && (
                     <li
                       className={`d-flex align-items-center justify-content-start gap-2 ${
                         activeTab === "members" ? "active" : ""
@@ -100,7 +103,7 @@ const CreateNewModel = ({
                         Members
                       </h2>
                     </li>
-                  )} */}
+                  )}
                 </ul>
               </div>
               <div className="company-content h-100">
@@ -109,12 +112,13 @@ const CreateNewModel = ({
                   setShowPopup={setShowPopup}
                   showPopup={showPopup}
                   previous={previous}
+                  onCompanyCreated={handleNewCompanyCreated}
                 />
-                {/* <MemberModel
+                <MemberModel
                   activeTab={activeTab}
                   setShowPopup={setShowPopup}
                   showPopup={showPopup}
-                /> */}
+                />
               </div>
             </div>
           </div>

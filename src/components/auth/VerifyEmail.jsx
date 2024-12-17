@@ -75,7 +75,12 @@ const VerifyEmail = ({ setUserEmail, next }) => {
             type="submit"
             disabled={isSubmitting || !isValid}
           >
-            <span className="weight-500">Continue with email</span>
+            <span className="weight-500">
+              {" "}
+              {isSubmitting
+                ? "Processing your request..."
+                : "Continue with email"}
+            </span>
           </button>
         </form>
       </FormProvider>

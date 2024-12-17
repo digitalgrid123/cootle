@@ -5,21 +5,24 @@ import { PATH_DASHBOARD } from "@/routes/paths";
 import { useRouter } from "next/navigation";
 import { useGlobalCompany } from "@/utils/globalState";
 import eventBus from "@/utils/eventBus";
+import CompanyLoader from "@/components/common/CompanyLoader";
 
 const NewCreateModel = ({
   activeTab,
   setShowPopup,
   showPopup,
   previous,
+  onCompanyCreated,
   currentTab,
 }) => {
   const { createcompany, setcompany } = useAuth();
   const selectedCompany = useGlobalCompany();
-
+  const [loading, setLoading] = useState(false);
   const [companyName, setCompanyName] = useState("");
   const [logoFile, setLogoFile] = useState(null);
   const [filePreview, setFilePreview] = useState(null);
   const fileInputRef = useRef(null);
+
   const { push } = useRouter();
   const { toaster } = useToaster();
 
@@ -65,6 +68,7 @@ const NewCreateModel = ({
   };
 
   const handleSave = async () => {
+    setLoading(true);
     if (!companyName) {
       toaster("Company name is required.", TOAST_TYPES.ERROR);
       return;
@@ -80,15 +84,17 @@ const NewCreateModel = ({
 
       if (response.status) {
         toaster(response.message, TOAST_TYPES.SUCCESS);
-        push(PATH_DASHBOARD.root);
         eventBus.emit("companyCreated");
+        onCompanyCreated();
         setcompany(response);
-        setShowPopup(false);
+        setShowPopup(true);
       } else {
         toaster(response.message, TOAST_TYPES.ERROR);
       }
     } catch (error) {
       toaster(TOAST_ALERTS.GENERAL_ERROR, TOAST_TYPES.ERROR);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -102,11 +108,17 @@ const NewCreateModel = ({
   };
 
   const handleClose = () => {
-    setShowPopup(false); // Close the popup when "Close" button is clicked
+    setShowPopup(false);
+    push(PATH_DASHBOARD.root);
+    setCompanyName("");
+    setLogoFile(null);
+    setFilePreview(null);
+    onCompanyCreated();
   };
 
   return (
     <>
+      {loading && <CompanyLoader />}
       {activeTab === "settings" && (
         <>
           <div className="setting-box d-flex align-items-center justify-content-between border_bottom_soft-lavender ">
@@ -125,7 +137,7 @@ const NewCreateModel = ({
               <button
                 className="update_btn"
                 onClick={handleSave}
-                disabled={companyName.trim() === ""}
+                disabled={loading || companyName.trim() === ""}
               >
                 <span className="weight-600">Save</span>
               </button>

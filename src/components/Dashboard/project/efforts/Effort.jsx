@@ -93,8 +93,12 @@ const Effort = ({ isAdmin, onToggleNewEffort, showNewEffortInput }) => {
       }
     };
 
-    fetchMemberinfo();
+    const storedSelectedCompany = localStorage.getItem("selectedCompany");
+    if (storedSelectedCompany) {
+      fetchMemberinfo();
+    }
   }, [memberslist, useradd]);
+
   // Handle lifetime click
   const handleLifetimeClick = () => {
     setIsLifetimeClicked(true);

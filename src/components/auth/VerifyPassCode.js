@@ -86,7 +86,12 @@ const VerifyPassCode = ({ userEmail }) => {
             type="submit"
             disabled={isSubmitting || !isValid}
           >
-            <span className="weight-500">Continue with log in code</span>
+            <span className="weight-500">
+              {" "}
+              {isSubmitting
+                ? "Processing your request..."
+                : "Continue with email"}
+            </span>
           </button>
         </form>
       </FormProvider>

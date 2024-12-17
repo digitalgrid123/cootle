@@ -34,22 +34,31 @@ const EffortMapping = ({
   const selectedCompany = useGlobalCompany();
 
   useEffect(() => {
-    fetchCategories();
+    const storedSelectedCompany = localStorage.getItem("selectedCompany");
+
+    if (storedSelectedCompany) {
+      fetchCategories();
+    }
   }, [reset, selectedCompany]);
+
   useEffect(() => {
-    fetchCategories();
+    const storedSelectedCompany = localStorage.getItem("selectedCompany");
 
-    const handleCompanyCreated = () => {
-      fetchCategories(); // Refresh company list when a new company is created
-    };
+    if (storedSelectedCompany) {
+      fetchCategories();
 
-    eventBus.on("companyCreated", handleCompanyCreated);
-    eventBus.on("Accepted", handleCompanyCreated);
+      const handleCompanyCreated = () => {
+        fetchCategories();
+      };
 
-    return () => {
-      eventBus.off("companyCreated", handleCompanyCreated);
-      eventBus.off("Accepted", handleCompanyCreated);
-    };
+      eventBus.on("companyCreated", handleCompanyCreated);
+      eventBus.on("Accepted", handleCompanyCreated);
+
+      return () => {
+        eventBus.off("companyCreated", handleCompanyCreated);
+        eventBus.off("Accepted", handleCompanyCreated);
+      };
+    }
   }, [selectedCompany]);
 
   const fetchCategories = async () => {

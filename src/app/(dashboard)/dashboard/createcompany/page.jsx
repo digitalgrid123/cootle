@@ -4,8 +4,7 @@ import CompanyModel from "@/components/shared/model/CompanyModel";
 
 import MemberModel from "@/components/shared/model/MemberModel";
 import PageTitle from "@/components/shared/PageTitle";
-import { useAuth } from "@/hooks";
-import { useGlobalCompany } from "@/utils/globalState";
+
 import React, { useEffect, useState } from "react";
 
 const createcompany = () => {
