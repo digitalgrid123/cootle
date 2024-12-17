@@ -11,7 +11,7 @@ const CompanyListItem = ({ company, onClick, isSelected }) => (
     {company?.logo ? (
       <div className="company_logo_dropdown">
         <img
-          className="w-100"
+          className="w-100 h-100 object-fit-cover"
           src={company.logo}
           alt={`${company.name} Logo`}
         />

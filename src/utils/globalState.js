@@ -4,9 +4,11 @@ import { useState, useEffect, useRef } from "react";
 let globalState = {
   selectedCompany: null,
   listeners: [],
+  lastApiCallTime: null, // Track the last time the API was called
 };
 
 export const setSelectedCompany = (company) => {
+  // If the selected company is the same as the current one, don't set it again
   if (globalState.selectedCompany?.id === company?.id) return;
 
   globalState.selectedCompany = company;
@@ -43,7 +45,16 @@ export const useGlobalCompany = () => {
   useEffect(() => {
     const fetchCompanyData = async () => {
       if (company && company.id && !isCurrentCompanyUpdated.current) {
+        const currentTime = Date.now();
+        const timeDifference = currentTime - (globalState.lastApiCallTime || 0);
+
+        // Prevent API call if it was called recently (within 5 seconds)
+        if (timeDifference < 5000) {
+          return;
+        }
+
         try {
+          globalState.lastApiCallTime = currentTime; // Update the last API call time
           const res = await companyset(company.id);
           if (res && res.data) {
             isCurrentCompanyUpdated.current = true;
@@ -63,6 +74,12 @@ export const useGlobalCompany = () => {
   const fetchMember = async () => {
     try {
       const res = await checkmember(company.id);
+
+      if (res.status === false && res.message === "Company does not exist") {
+        logout();
+        return;
+      }
+
       if (res.is_admin || res.is_owner) {
         isCurrentCompanyUpdated.current = true;
       }

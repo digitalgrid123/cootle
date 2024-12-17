@@ -234,7 +234,8 @@ function AuthProvider({ children }) {
       } else {
         return {
           status: false,
-          message: res.message || "Failed to send login code.",
+          message:
+            res?.data?.response?.data?.status || "Failed to send login code.",
         };
       }
     } catch (error) {
@@ -265,7 +266,10 @@ function AuthProvider({ children }) {
         });
         return { status: true, message: "Successfully logged in" };
       } else {
-        return { status: false, message: res.message || "Verification failed" };
+        return {
+          status: false,
+          message: res?.data?.response?.data?.status || "Verification failed",
+        };
       }
     } catch (error) {
       return { status: false, message: error.message || "An error occurred" };
@@ -284,7 +288,9 @@ function AuthProvider({ children }) {
       } else {
         return {
           status: false,
-          message: res.message || "Failed to send registration code.",
+          message:
+            res?.data?.response?.data?.status ||
+            "Failed to send registration code.",
         };
       }
     } catch (error) {
@@ -315,7 +321,10 @@ function AuthProvider({ children }) {
         });
         return { status: true, message: "Successfully registered" };
       } else {
-        return { status: false, message: res.message || "Verification failed" };
+        return {
+          status: false,
+          message: res?.data?.response?.data?.status || "Verification failed",
+        };
       }
     } catch (error) {
       return { status: false, message: error.message || "An error occurred" };
@@ -438,7 +447,9 @@ function AuthProvider({ children }) {
   const logout = async () => {
     setSession(null);
     dispatch({ type: "LOGOUT" });
-    setSelectedCompany(null); // Clear selected company on logout
+    setSelectedCompany(null);
+    localStorage.removeItem("SESSION");
+    localStorage.removeItem("selectedCompany");
   };
 
   const inviteuser = (emails) => {
@@ -494,26 +505,30 @@ function AuthProvider({ children }) {
         });
 
         if (res.status) {
-          // Assume saveData function saves the role and is_admin status
           saveData(USER_ROLES.SUPER_ADMIN, res.data.is_admin);
 
-          // Retrieve previous is_admin state
           let prevIsAdmin = localStorage.getItem("prevIsAdmin") === "true";
 
-          // Check if current is_admin state is different from previous state
           if (res.data.is_admin !== prevIsAdmin) {
             initialize();
           }
 
-          // Update prevIsAdmin in localStorage with current is_admin state
           localStorage.setItem("prevIsAdmin", res.data.is_admin);
 
           resolve({ status: true, data: res });
         } else {
-          resolve({ status: false, data: "" });
+          resolve({
+            status: false,
+            data: "",
+            message: res?.data?.response?.data?.status,
+          });
         }
       } catch (error) {
-        resolve({ status: false, data: "" });
+        resolve({
+          status: false,
+          data: "",
+          message: error.message,
+        });
       }
     });
   };

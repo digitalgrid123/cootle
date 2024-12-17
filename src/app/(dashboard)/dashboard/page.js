@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { use, useEffect, useRef, useState } from "react";
 import PageTitle from "@/components/shared/PageTitle";
 import { useAuth, useTabs } from "@/hooks";
 import UserModel from "@/components/shared/model/UserModel";
@@ -7,11 +7,13 @@ import InvitationModel from "@/components/shared/model/InvitationModel";
 import CreateNewModel from "@/components/shared/model/CreateNewModel";
 import MainMap from "@/components/Dashboard/valuemapping/MainMap";
 import { useGlobalCompany } from "@/utils/globalState";
+import NewCreate from "@/components/shared/model/CompanyCreate/NewCreate";
 
 const Dashboard = () => {
   const { userinfo } = useAuth();
   const [user, setUser] = useState(null);
   const selectedCompany = useGlobalCompany();
+  const [showModal, setShowModal] = useState(false);
 
   const [showPopup, setShowPopup] = useState(false);
   const { currentTab, setCurrentTab } = useTabs(getInitialTab());
@@ -47,16 +49,24 @@ const Dashboard = () => {
       setShowPopup(true);
     }
   }, [user]);
+  useEffect(() => {
+    if (!selectedCompany) {
+      setShowModal(true);
+    }
+  }, [selectedCompany]);
 
-  // Advance to the next tab
-  const next = () => {
-    setCurrentTab((prev) => prev + 1);
-  };
-  const previous = () => {
-    setCurrentTab((prev) => (prev > 1 ? prev - 1 : prev));
-  };
   // Render the current tab based on currentTab state
   const renderCurrentTab = (activeTab) => {
+    if (!selectedCompany) {
+      return (
+        <NewCreate
+          showPopup={showModal}
+          setShowPopup={setShowModal}
+          contentRef={contentRef}
+        />
+      );
+    }
+
     switch (activeTab) {
       case 1:
         return (
@@ -90,6 +100,15 @@ const Dashboard = () => {
       default:
         return null;
     }
+  };
+
+  // Advance to the next tab
+  const next = () => {
+    setCurrentTab((prev) => prev + 1);
+  };
+
+  const previous = () => {
+    setCurrentTab((prev) => (prev > 1 ? prev - 1 : prev));
   };
 
   return (

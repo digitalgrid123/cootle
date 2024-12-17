@@ -14,6 +14,9 @@ const CompanyModel = ({ activeTab }) => {
   const editCompany = () => {
     push(PATH_DASHBOARD.createcompany.edit);
   };
+
+  const isCompanySelected = selectedCompany && selectedCompany.name;
+
   return (
     <>
       {activeTab === "settings" && (
@@ -21,7 +24,11 @@ const CompanyModel = ({ activeTab }) => {
           <div className="setting-box d-flex align-items-center justify-content-between border_bottom_soft-lavender ">
             <h1 className="company-setup-heading weight-500">Settings</h1>
             {isAdmin && (
-              <button className="save-btn" onClick={editCompany}>
+              <button
+                className="save-btn"
+                onClick={editCompany}
+                disabled={!isCompanySelected}
+              >
                 <span className="weight-600">Edit</span>
               </button>
             )}
@@ -49,7 +56,7 @@ const CompanyModel = ({ activeTab }) => {
                 {selectedCompany?.logo ? (
                   <div className="selected_logo border-pastel  ">
                     <img
-                      className="w-100"
+                      className="w-100 h-100 object-fit-cover"
                       src={selectedCompany.logo}
                       alt={`${selectedCompany}logo`}
                     />
