@@ -15,13 +15,14 @@ const NewCreateModel = ({
   onCompanyCreated,
   currentTab,
 }) => {
-  const { createcompany, setcompany } = useAuth();
+  const { createcompany, setcompany, editcompany } = useAuth();
   const selectedCompany = useGlobalCompany();
   const [loading, setLoading] = useState(false);
   const [companyName, setCompanyName] = useState("");
   const [logoFile, setLogoFile] = useState(null);
   const [filePreview, setFilePreview] = useState(null);
   const fileInputRef = useRef(null);
+  const [isEditing, setIsEditing] = useState(false);
 
   const { push } = useRouter();
   const { toaster } = useToaster();
@@ -79,13 +80,19 @@ const NewCreateModel = ({
       if (!logoFile) {
         logoToSend = null;
       }
+      let response;
 
-      const response = await createcompany(companyName, logoToSend);
+      if (isEditing) {
+        response = await editcompany(companyName, logoToSend);
+      } else {
+        response = await createcompany(companyName, logoToSend);
+      }
 
       if (response.status) {
         toaster(response.message, TOAST_TYPES.SUCCESS);
         eventBus.emit("companyCreated");
         onCompanyCreated();
+        setIsEditing(true);
         setcompany(response);
         setShowPopup(true);
       } else {
@@ -114,11 +121,16 @@ const NewCreateModel = ({
     setLogoFile(null);
     setFilePreview(null);
     onCompanyCreated();
+    setIsEditing(false);
   };
 
   return (
     <>
-      {loading && <CompanyLoader />}
+      {loading && (
+        <CompanyLoader
+          title={isEditing ? "Editing Company..." : "Creating Company..."}
+        />
+      )}
       {activeTab === "settings" && (
         <>
           <div className="setting-box d-flex align-items-center justify-content-between border_bottom_soft-lavender ">
