@@ -234,9 +234,7 @@ function AuthProvider({ children }) {
       } else {
         return {
           status: false,
-          message:
-            res?.data?.response?.data?.status ||
-            "Account not found. It seems you haven't signed up yet",
+          message: "Account not found. It seems you haven't signed up yet.",
         };
       }
     } catch (error) {

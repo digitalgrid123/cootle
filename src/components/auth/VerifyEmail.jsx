@@ -87,11 +87,21 @@ const VerifyEmail = ({ setUserEmail, next }) => {
       <div>
         <p className="note weight-400">
           By clicking “Continue with Email”, you agree to the Cootle{" "}
-          <a href="#" className="hover-underline">
+          <a
+            href="https://ritzy-time-de0.notion.site/Cootle-Terms-of-Service-160ad6f6f5c08075b5ffd6d124e8aa6c"
+            className="hover-underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             TOS
           </a>{" "}
           and{" "}
-          <a href="#" className="hover-underline">
+          <a
+            href="https://ritzy-time-de0.notion.site/Cootle-Privacy-Policy-160ad6f6f5c080cdaf18c8fc406e117a"
+            className="hover-underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Privacy Policy
           </a>
           .

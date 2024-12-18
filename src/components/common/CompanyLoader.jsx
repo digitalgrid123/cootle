@@ -1,9 +1,9 @@
 import React from "react";
 
-const CompanyLoader = () => {
+const CompanyLoader = ({ title }) => {
   return (
     <div className="loader-container ">
-      <div className="loader-text">Creating Company...</div>
+      <div className="loader-text">{title}</div>
       <div className="company-loader"></div>
     </div>
   );

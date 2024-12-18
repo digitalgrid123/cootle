@@ -4,10 +4,12 @@ import { TOAST_ALERTS, TOAST_TYPES } from "@/constants/keywords";
 import { PATH_AUTH, PATH_DASHBOARD } from "@/routes/paths";
 import { useRouter } from "next/navigation";
 import { setSelectedCompany, useGlobalCompany } from "@/utils/globalState";
+import CompanyLoader from "@/components/common/CompanyLoader";
 
 const CompanySettingModel = ({ activeTab, setShowPopup, showPopup }) => {
   const { editcompany } = useAuth();
   const selectedCompany = useGlobalCompany();
+  const [loading, setLoading] = useState(false);
 
   const [companyName, setCompanyName] = useState(selectedCompany?.name || "");
   const [logoFile, setLogoFile] = useState(null);
@@ -59,6 +61,7 @@ const CompanySettingModel = ({ activeTab, setShowPopup, showPopup }) => {
   };
 
   const handleSave = async () => {
+    setLoading(true);
     if (!companyName) {
       toaster("Company name is required.", TOAST_TYPES.ERROR);
       return;
@@ -87,6 +90,8 @@ const CompanySettingModel = ({ activeTab, setShowPopup, showPopup }) => {
       }
     } catch (error) {
       toaster(TOAST_ALERTS.GENERAL_ERROR, TOAST_TYPES.ERROR);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -105,6 +110,7 @@ const CompanySettingModel = ({ activeTab, setShowPopup, showPopup }) => {
 
   return (
     <>
+      {loading && <CompanyLoader title={"Editing Company..."} />}
       {activeTab === "settings" && (
         <>
           <div className="setting-box d-flex align-items-center justify-content-between border_bottom_soft-lavender ">
