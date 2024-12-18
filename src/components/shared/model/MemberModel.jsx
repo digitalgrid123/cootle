@@ -5,8 +5,16 @@ import { useGlobalCompany } from "@/utils/globalState";
 import PaginationComponent from "../table/Pagination";
 import { useSharedState } from "@/hooks/useSharedState";
 import eventBus from "@/utils/eventBus";
+import { useRouter } from "next/navigation";
+import { PATH_DASHBOARD } from "@/routes/paths";
 
-const MemberModel = ({ activeTab, setShowPopup, showPopup }) => {
+const MemberModel = ({
+  activeTab,
+  setShowPopup,
+  showPopup,
+  setNewCompanyCreated,
+  setIsEditing,
+}) => {
   const { toaster } = useToaster();
   const {
     inviteuser,
@@ -20,7 +28,7 @@ const MemberModel = ({ activeTab, setShowPopup, showPopup }) => {
   } = useAuth();
 
   const selectedCompany = useGlobalCompany();
-
+  const { push } = useRouter();
   const [emails, setEmails] = useState("");
   const [memberList, setMemberList] = useState({});
 
@@ -214,6 +222,9 @@ const MemberModel = ({ activeTab, setShowPopup, showPopup }) => {
 
   const handleClose = () => {
     setShowPopup(false);
+    setNewCompanyCreated(false);
+    push(PATH_DASHBOARD.root);
+    setIsEditing(false);
   };
 
   const toggleDropdown = (index) => {

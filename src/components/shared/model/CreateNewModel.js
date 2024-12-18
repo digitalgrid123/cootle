@@ -14,9 +14,11 @@ const CreateNewModel = ({
   currentTab,
 }) => {
   const [newCompanyCreated, setNewCompanyCreated] = useState(false);
+
   const [activeTab, setActiveTab] = useState("settings");
   const { user } = useAuth();
   const selectedCompany = useGlobalCompany();
+  const [isEditing, setIsEditing] = useState(false);
 
   const overlayRef = useRef(null);
   const handleNewCompanyCreated = () => {
@@ -113,11 +115,15 @@ const CreateNewModel = ({
                   showPopup={showPopup}
                   previous={previous}
                   onCompanyCreated={handleNewCompanyCreated}
+                  setIsEditing={setIsEditing}
+                  isEditing={isEditing}
                 />
                 <MemberModel
                   activeTab={activeTab}
                   setShowPopup={setShowPopup}
                   showPopup={showPopup}
+                  setNewCompanyCreated={setNewCompanyCreated}
+                  setIsEditing={setIsEditing}
                 />
               </div>
             </div>

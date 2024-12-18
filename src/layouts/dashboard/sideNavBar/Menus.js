@@ -78,7 +78,6 @@ const Menus = ({ isSmallScreen }) => {
           setCompanyList(res.data);
           const lastCompany = res.data[res.data.length - 1];
           setSelectedCompany(lastCompany);
-          console.log("hello");
 
           localStorage.setItem("selectedCompany", JSON.stringify(lastCompany));
         } else {
