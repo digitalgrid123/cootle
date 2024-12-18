@@ -7,13 +7,11 @@ import InvitationModel from "@/components/shared/model/InvitationModel";
 import CreateNewModel from "@/components/shared/model/CreateNewModel";
 import MainMap from "@/components/Dashboard/valuemapping/MainMap";
 import { useGlobalCompany } from "@/utils/globalState";
-import NewCreate from "@/components/shared/model/CompanyCreate/NewCreate";
 
 const Dashboard = () => {
   const { userinfo } = useAuth();
   const [user, setUser] = useState(null);
   const selectedCompany = useGlobalCompany();
-  const [showModal, setShowModal] = useState(false);
 
   const [showPopup, setShowPopup] = useState(false);
   const { currentTab, setCurrentTab } = useTabs(getInitialTab());
@@ -49,24 +47,9 @@ const Dashboard = () => {
       setShowPopup(true);
     }
   }, [user]);
-  useEffect(() => {
-    if (!showPopup && !selectedCompany) {
-      setShowModal(true);
-    }
-  }, [selectedCompany]);
 
   // Render the current tab based on currentTab state
   const renderCurrentTab = (activeTab) => {
-    if (!showPopup && selectedCompany) {
-      return (
-        <NewCreate
-          showPopup={showModal}
-          setShowPopup={setShowModal}
-          contentRef={contentRef}
-        />
-      );
-    }
-
     switch (activeTab) {
       case 1:
         return (

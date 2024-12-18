@@ -235,7 +235,8 @@ function AuthProvider({ children }) {
         return {
           status: false,
           message:
-            res?.data?.response?.data?.status || "Failed to send login code.",
+            res?.data?.response?.data?.status ||
+            "Account not found. It seems you haven't signed up yet",
         };
       }
     } catch (error) {
