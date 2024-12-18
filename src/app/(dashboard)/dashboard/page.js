@@ -50,14 +50,14 @@ const Dashboard = () => {
     }
   }, [user]);
   useEffect(() => {
-    if (!selectedCompany) {
+    if (!showPopup && !selectedCompany) {
       setShowModal(true);
     }
   }, [selectedCompany]);
 
   // Render the current tab based on currentTab state
   const renderCurrentTab = (activeTab) => {
-    if (!selectedCompany) {
+    if (!showPopup && selectedCompany) {
       return (
         <NewCreate
           showPopup={showModal}
