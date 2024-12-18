@@ -3,49 +3,53 @@ import { useState, useEffect, useRef } from "react";
 
 let globalState = {
   selectedCompany: null,
-  listeners: new Set(), // Use Set to avoid duplicate listeners
+  listeners: new Set(),
 };
 
 export const setSelectedCompany = (company) => {
-  globalState.selectedCompany = company;
-  globalState.listeners.forEach((listener) => listener(company));
+  if (
+    !globalState.selectedCompany ||
+    JSON.stringify(globalState.selectedCompany) !== JSON.stringify(company)
+  ) {
+    globalState.selectedCompany = company;
+    globalState.listeners.forEach((listener) => listener(company));
+  }
 };
 
 export const useGlobalCompany = () => {
   const [company, setCompany] = useState(globalState.selectedCompany);
+
   const { companyset, checkmember, logout } = useAuth();
-  const isCurrentCompanyUpdated = useRef(false);
+  const isCompanyFetched = useRef(false);
 
+  // Sync state with globalState
   useEffect(() => {
-    // Clear the saved company on first mount
-    globalState.selectedCompany = null;
-    setCompany(null);
-
     const listener = (newCompany) => {
       setCompany(newCompany);
+      isCompanyFetched.current = false; // Reset flag for new company data fetch
     };
 
     globalState.listeners.add(listener);
 
+    // Initialize company state from globalState if it's null
+    if (!company && globalState.selectedCompany) {
+      setCompany(globalState.selectedCompany);
+    }
+
     return () => {
-      globalState.listeners.delete(listener); // Cleaner cleanup using Set
+      globalState.listeners.delete(listener);
     };
-  }, []); // Runs only on initial mount
+  }, [company]);
 
-  // Reset the ref when company ID changes
-  useEffect(() => {
-    isCurrentCompanyUpdated.current = false;
-  }, [company?.id]);
-
+  // Fetch company data
   useEffect(() => {
     const fetchCompanyData = async () => {
-      if (company && company.id && !isCurrentCompanyUpdated.current) {
+      if (company?.id && !isCompanyFetched.current) {
         try {
           const res = await companyset(company.id);
           if (res?.data) {
-            isCurrentCompanyUpdated.current = true;
+            isCompanyFetched.current = true;
             await fetchMember();
-            setSelectedCompany({ ...company });
           }
         } catch (error) {
           console.error("API call failed:", error);
@@ -54,8 +58,9 @@ export const useGlobalCompany = () => {
     };
 
     fetchCompanyData();
-  }, [company, companyset]);
+  }, [company?.id, companyset]);
 
+  // Fetch member data
   const fetchMember = async () => {
     try {
       const res = await checkmember(company?.id);
@@ -66,19 +71,20 @@ export const useGlobalCompany = () => {
       }
 
       if (res.is_admin || res.is_owner) {
-        isCurrentCompanyUpdated.current = true;
+        isCompanyFetched.current = true;
       }
     } catch (error) {
       console.error("API call failed:", error);
     }
   };
 
+  // Refresh member data periodically
   useEffect(() => {
-    if (company) {
+    if (company?.id) {
       const intervalId = setInterval(fetchMember, 15000);
-      return () => clearInterval(intervalId); // Ensure interval is cleared
+      return () => clearInterval(intervalId);
     }
-  }, [company]); // Dependency on company ensures interval restarts when company changes
+  }, [company?.id]);
 
   return company;
 };

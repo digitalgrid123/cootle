@@ -14,6 +14,8 @@ const NewCreateModel = ({
   previous,
   onCompanyCreated,
   currentTab,
+  setIsEditing,
+  isEditing,
 }) => {
   const { createcompany, setcompany, editcompany } = useAuth();
   const selectedCompany = useGlobalCompany();
@@ -22,7 +24,6 @@ const NewCreateModel = ({
   const [logoFile, setLogoFile] = useState(null);
   const [filePreview, setFilePreview] = useState(null);
   const fileInputRef = useRef(null);
-  const [isEditing, setIsEditing] = useState(false);
 
   const { push } = useRouter();
   const { toaster } = useToaster();
