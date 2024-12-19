@@ -106,7 +106,7 @@ const Menus = ({ isSmallScreen }) => {
   const fetchProjectList = useCallback(
     debounce(async () => {
       setLoading(true); // Ensure loading is true before fetching
-      setProjectList([]); // Clear previous project list
+      setProjectList([]);
       try {
         const res = await projectlist();
         if (res?.status) {
@@ -124,11 +124,7 @@ const Menus = ({ isSmallScreen }) => {
   );
 
   useEffect(() => {
-    const storedSelectedCompany = localStorage.getItem("selectedCompany");
-
-    if (storedSelectedCompany) {
-      fetchProjectList();
-    }
+    fetchProjectList();
   }, [selectedCompany]);
 
   useEffect(() => {

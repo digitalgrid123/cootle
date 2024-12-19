@@ -13,16 +13,17 @@ export const setSelectedCompany = (company) => {
   ) {
     globalState.selectedCompany = company;
     globalState.listeners.forEach((listener) => listener(company));
+    // Store the selected company in localStorage
+    localStorage.setItem("selectedCompany", JSON.stringify(company));
   }
 };
 
 export const useGlobalCompany = () => {
   const [company, setCompany] = useState(globalState.selectedCompany);
-
   const { companyset, checkmember, logout } = useAuth();
   const isCompanyFetched = useRef(false);
 
-  // Sync state with globalState
+  // Sync state with globalState and handle localStorage fallback
   useEffect(() => {
     const listener = (newCompany) => {
       setCompany(newCompany);
@@ -31,8 +32,14 @@ export const useGlobalCompany = () => {
 
     globalState.listeners.add(listener);
 
-    // Initialize company state from globalState if it's null
-    if (!company && globalState.selectedCompany) {
+    // Initialize company state
+    if (!globalState.selectedCompany) {
+      const storedCompany = localStorage.getItem("selectedCompany");
+      if (storedCompany) {
+        globalState.selectedCompany = JSON.parse(storedCompany);
+        setCompany(globalState.selectedCompany);
+      }
+    } else if (!company) {
       setCompany(globalState.selectedCompany);
     }
 
