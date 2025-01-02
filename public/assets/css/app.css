@@ -129,9 +129,9 @@ body {
 }
 
 body {
-  -webkit-user-select: none;
+  /* -webkit-user-select: none;
   -ms-user-select: none;
-  user-select: none;
+  user-select: none; */
   color: var(--white);
   background: var(--light-lavender);
   overflow-x: hidden;

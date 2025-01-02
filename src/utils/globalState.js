@@ -36,8 +36,12 @@ export const useGlobalCompany = () => {
     if (!globalState.selectedCompany) {
       const storedCompany = localStorage.getItem("selectedCompany");
       if (storedCompany) {
-        globalState.selectedCompany = JSON.parse(storedCompany);
-        setCompany(globalState.selectedCompany);
+        try {
+          globalState.selectedCompany = JSON.parse(storedCompany);
+          setCompany(globalState.selectedCompany);
+        } catch (error) {
+          console.error("Error parsing stored company data:", error);
+        }
       }
     } else if (!company) {
       setCompany(globalState.selectedCompany);
