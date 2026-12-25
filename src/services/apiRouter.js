@@ -194,6 +194,7 @@ export const API_ROUTER = {
   //USER INFO BY ID
 
   USER_INFO: getUserRoute("info"),
+  DELETE_ACCOUNT: getUserRoute("delete"),
 
   //SURGEON
 

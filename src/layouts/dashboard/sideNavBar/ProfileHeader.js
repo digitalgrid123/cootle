@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks";
 import ProfileFormModel from "@/components/shared/model/ProfileFormModel";
+import DeleteAccountModel from "@/components/shared/model/DeleteAccountModel";
 
 const ProfileHeader = React.forwardRef((props, ref) => {
   const { userinfo, useradd, logout } = useAuth();
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [popupOpen, setPopupOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const dropdownRef = useRef(null);
   const popupRef = useRef(null);
   const [user, setUser] = useState(null);
@@ -119,12 +121,35 @@ const ProfileHeader = React.forwardRef((props, ref) => {
               <img src="/assets/images/mark/arrowright.svg" alt="arrow-right" />
             </div>
           </div>
+          <div
+            className="border-profile d-flex align-items-center justify-content-between w-100 border_bottom_bluish delete-account-item"
+            onClick={() => {
+              setDropdownOpen(false);
+              setDeleteOpen(true);
+            }}
+          >
+            <div className="profile-setting_container">
+              <img
+                src="/assets/images/mark/logout.svg"
+                alt="delete-account"
+              />
+              <h4 className="cursor-pointer weight-500 delete-account-item-text">
+                Delete account
+              </h4>
+            </div>
+          </div>
           <div className="logout_container cursor-pointer" onClick={logout}>
             <img src="/assets/images/mark/logout.svg" alt="logout" />
             <h1 className="logout-text weight-500">Logout</h1>
           </div>
         </ul>
       )}
+
+      <DeleteAccountModel
+        open={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        email={user?.email}
+      />
 
       <ProfileFormModel
         firstName={user?.firstName || ""}

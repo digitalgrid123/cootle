@@ -84,6 +84,7 @@ const AuthContext = createContext({
   signup: () => Promise.resolve(),
   login: () => Promise.resolve(),
   logout: () => Promise.resolve(),
+  deleteAccount: () => Promise.resolve(),
   register: () => Promise.resolve(),
   update: () => Promise.resolve(),
   verifyCode: () => Promise.resolve(),
@@ -449,6 +450,24 @@ function AuthProvider({ children }) {
     setSelectedCompany(null);
     localStorage.removeItem("SESSION");
     localStorage.removeItem("selectedCompany");
+  };
+
+  const deleteAccount = async () => {
+    try {
+      const res = await axiosDelete(API_ROUTER.DELETE_ACCOUNT, {
+        confirmation: "DELETE",
+      });
+      if (res.status) {
+        await logout();
+        return { status: true, message: "Your account has been permanently deleted" };
+      }
+      return {
+        status: false,
+        message: res?.data?.response?.data?.status || "Could not delete your account. Please try again.",
+      };
+    } catch (error) {
+      return { status: false, message: "Could not delete your account. Please try again." };
+    }
   };
 
   const inviteuser = (emails) => {
@@ -1756,6 +1775,7 @@ function AuthProvider({ children }) {
         acceptreject,
         member,
         removeMember,
+        deleteAccount,
         categories,
         mappingList,
         createmapping,
