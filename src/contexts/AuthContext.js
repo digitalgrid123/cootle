@@ -351,12 +351,26 @@ function AuthProvider({ children }) {
         );
 
         if (res.status) {
-          resolve({ status: true, data: "", message: "User Added" });
+          resolve({
+            status: true,
+            data: res.user || "",
+            message: "Profile updated successfully",
+          });
         } else {
-          resolve({ status: false, data: "", message: "" });
+          resolve({
+            status: false,
+            data: "",
+            message:
+              res?.data?.response?.data?.status ||
+              "Could not update your profile. Please try again.",
+          });
         }
       } catch (error) {
-        resolve({ status: false, data: "", message: "" });
+        resolve({
+          status: false,
+          data: "",
+          message: "Could not update your profile. Please try again.",
+        });
       }
     });
   };

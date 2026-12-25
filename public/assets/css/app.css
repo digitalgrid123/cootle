@@ -3376,3 +3376,8 @@ textarea {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+.update_btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

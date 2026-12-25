@@ -15,20 +15,28 @@ const ProfileFormModel = ({ togglePopup, popupOpen, setPopupOpen }) => {
   const fileInputRef = useRef(null); // Reference for hidden file input
   const formRef = useRef(null); // Reference for the form element
 
+  const [saving, setSaving] = useState(false);
+
+  // Load (or reload) the saved profile every time the popup opens,
+  // so unsaved edits from a previous open are discarded.
   useEffect(() => {
+    if (!popupOpen) return;
     const fetchUserinfo = async () => {
       const res = await userinfo();
       if (res && res.status) {
-        const fullName = res.data.fullname || "";
+        let fullName = (res.data.fullname || "").trim();
+        // "User#12" is the backend's placeholder, not a real name
+        if (/^User#/.test(fullName)) fullName = "";
+        const [first = "", ...rest] = fullName.split(/\s+/);
         setEmail(res.data.email || "");
-        const nameParts = fullName.split(" ");
-        setFirstName(nameParts[0] || "");
-        setLastName(nameParts[1] || "");
+        setFirstName(first);
+        setLastName(rest.join(" "));
         setProfilePic(res.data.profile_pic || "");
+        if (fileInputRef.current) fileInputRef.current.value = "";
       }
     };
     fetchUserinfo();
-  }, [userinfo]);
+  }, [popupOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (profilePic instanceof Blob) {
@@ -44,33 +52,53 @@ const ProfileFormModel = ({ togglePopup, popupOpen, setPopupOpen }) => {
 
   const handleLogoChange = (event) => {
     const file = event.target.files[0];
-    if (file) {
-      setProfilePic(file);
-    } else {
-      setProfilePic(null);
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toaster("Please choose an image file", TOAST_TYPES.ERROR);
+      event.target.value = "";
+      return;
     }
+    if (file.size > 5 * 1024 * 1024) {
+      toaster("Image must be smaller than 5 MB", TOAST_TYPES.ERROR);
+      event.target.value = "";
+      return;
+    }
+    setProfilePic(file);
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const fullName = `${firstName} ${lastName}`;
+    if (saving) return;
+    const fullName = [firstName, lastName]
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .join(" ");
+    if (!firstName.trim()) {
+      toaster("Please enter your first name", TOAST_TYPES.ERROR);
+      return;
+    }
+    setSaving(true);
     try {
       const res = await updateuser(fullName, profilePic);
       if (!res.status) {
-        toaster(TOAST_ALERTS.GENERAL_ERROR, TOAST_TYPES.ERROR);
+        toaster(res.message || TOAST_ALERTS.GENERAL_ERROR, TOAST_TYPES.ERROR);
       } else {
         toaster(res.message, TOAST_TYPES.SUCCESS);
         setuseradd(res);
+        setPopupOpen(false);
+        document.body.style.overflow = "auto";
       }
     } catch (error) {
       toaster(TOAST_ALERTS.GENERAL_ERROR, TOAST_TYPES.ERROR);
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleRemoveFile = () => {
     setProfilePic(null);
     setProfilePicPreview("");
-    fileInputRef.current.value = "";
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleFirstNameChange = (e) => {
@@ -112,8 +140,11 @@ const ProfileFormModel = ({ togglePopup, popupOpen, setPopupOpen }) => {
                     type="button"
                     className="update_btn"
                     onClick={handleUpdateClick}
+                    disabled={saving}
                   >
-                    <span className="weight-600">Update</span>
+                    <span className="weight-600">
+                      {saving ? "Updating…" : "Update"}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -179,6 +210,7 @@ const ProfileFormModel = ({ togglePopup, popupOpen, setPopupOpen }) => {
                   <input
                     type="file"
                     id="profile-pic"
+                    accept="image/*"
                     ref={fileInputRef}
                     style={{ display: "none" }}
                     onChange={handleLogoChange}
